@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧠 Perzeptron Simulator – Interaktiver Leitfaden | Informatik 11</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a0ca3;
+      --secondary: #7209b7;
+      --accent: #f72585;
+      --success: #06d6a0;
+      --warning: #ffd166;
+      --danger: #ef476f;
+      --bg: #f0f2ff;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-light: #6c757d;
+      --border: #dee2e6;
+      --code-bg: #1e1e2e;
+      --code-text: #cdd6f4;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary) 50%, var(--accent) 100%);
+      color: white;
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 0.5rem; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto 1.5rem; }
+    .hero-tags { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+    .hero-tag {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      padding: 0.8rem 0.5rem 0.3rem;
+      margin-top: 0.5rem;
+    }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 7px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .sidebar a:hover { background: var(--bg); color: var(--primary); }
+    .sidebar a.active { background: var(--primary); color: white; font-weight: 600; }
+    .sidebar a.sub { padding-left: 1.5rem; font-size: 0.83rem; color: var(--text-light); }
+    .sidebar a.sub:hover { color: var(--primary); }
+    .progress-section { margin-top: 1.5rem; padding: 1rem; background: var(--bg); border-radius: 10px; }
+    .progress-section p { font-size: 0.82rem; color: var(--text-light); margin-bottom: 0.4rem; font-weight: 600; }
+    .progress-bar { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+    .progress-fill { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; border-radius: 4px; width: 0%; transition: width 0.5s ease; }
+
+    /* ── MAIN ── */
+    .main { padding: 2rem; }
+    .section { margin-bottom: 3.5rem; }
+    .section-anchor { padding-top: 1rem; }
+
+    /* Section headers */
+    .section-header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1.2rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-header .icon { font-size: 2rem; }
+    .section-header h2 { font-size: 1.4rem; font-weight: 700; }
+    .section-header p { opacity: 0.85; font-size: 0.9rem; margin-top: 0.2rem; }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--primary-dark); }
+    .card h4 { font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--secondary); }
+
+    /* Code */
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      margin: 0.8rem 0;
+      overflow-x: auto;
+      position: relative;
+    }
+    .code-block .comment { color: #6272a4; }
+    .code-block .keyword { color: #ff79c6; }
+    .code-block .string { color: #f1fa8c; }
+    .code-block .cmd { color: #50fa7b; }
+    .code-inline {
+      background: #e8edf8;
+      color: var(--primary-dark);
+      font-family: monospace;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    /* Steps */
+    .steps { counter-reset: step; }
+    .step {
+      display: flex;
+      gap: 1rem;
+      margin: 0.8rem 0;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: var(--primary);
+      color: white;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+    .step-content { flex: 1; }
+
+    /* Boxes */
+    .hint-box {
+      background: #fff8e1;
+      border-left: 4px solid var(--warning);
+      padding: 0.9rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .hint-box strong { color: #d97706; }
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 0.9rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+    .info-box strong { color: var(--primary); }
+    .success-box {
+      background: #ecfdf5;
+      border-left: 4px solid var(--success);
+      padding: 0.9rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+
+    /* Formula */
+    .formula {
+      text-align: center;
+      background: var(--code-bg);
+      color: #f8f8f2;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      margin: 1rem 0;
+      font-family: 'Georgia', serif;
+    }
+    .formula span.var { color: #8be9fd; font-style: italic; }
+    .formula span.op { color: #ff79c6; }
+    .formula span.num { color: #bd93f9; }
+
+    /* Tabs (OS selector) */
+    .tab-wrap { margin: 1rem 0; }
+    .tab-btns { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.5rem 1.2rem;
+      border: 2px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      background: var(--bg);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .tab-pane {
+      display: none;
+      padding: 1.5rem;
+      border: 2px solid var(--primary);
+      border-radius: 0 8px 8px 8px;
+      background: var(--card-bg);
+    }
+    .tab-pane.active { display: block; }
+
+    /* Task cards */
+    .task-card {
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.3rem 1.5rem;
+      margin: 1.2rem 0;
+      background: linear-gradient(135deg, #f0f4ff, #f8f0ff);
+    }
+    .task-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .task-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .task-badge.medium { background: var(--secondary); }
+    .task-badge.hard { background: var(--accent); }
+    .task-card h4 { font-size: 1rem; color: var(--primary-dark); }
+    .task-card p { margin: 0.4rem 0; }
+    .btn-solution {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 2px solid var(--success);
+      background: transparent;
+      color: #065f46;
+      transition: all 0.2s;
+    }
+    .btn-solution:hover { background: var(--success); color: white; }
+    .solution-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      background: #ecfdf5;
+      border: 2px solid var(--success);
+      border-radius: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    .solution-box.open { display: block; }
+    .solution-box h5 { color: #065f46; margin-bottom: 0.5rem; font-size: 0.95rem; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    /* Interactive Demo */
+    .demo-box {
+      background: linear-gradient(135deg, #e8edff, #f3e8ff);
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .demo-box h3 {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--primary-dark); font-size: 1rem; margin-bottom: 1rem;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .demo-input-group label {
+      display: block;
+      font-size: 0.85rem; font-weight: 700;
+      color: var(--secondary); margin-bottom: 0.3rem;
+    }
+    .demo-input-group input {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      text-align: center;
+      background: white;
+      transition: border-color 0.2s;
+    }
+    .demo-input-group input:focus { outline: none; border-color: var(--primary); }
+    .demo-btn {
+      display: inline-block;
+      padding: 0.6rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .demo-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .demo-result {
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: none;
+    }
+    .demo-result.class1 { background: #d1fae5; color: #065f46; border: 2px solid var(--success); }
+    .demo-result.class0 { background: #fee2e2; color: #991b1b; border: 2px solid var(--danger); }
+
+    /* Canvas */
+    #trenngerade-canvas {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      max-width: 100%;
+      background: white;
+    }
+    .canvas-wrap { text-align: center; margin: 1rem 0; }
+    .canvas-legend { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem; font-size: 0.85rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    /* Perceptron SVG diagram */
+    .perceptron-wrap { text-align: center; margin: 1.5rem 0; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.2rem 0;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .quiz-card h4 { color: var(--primary-dark); margin-bottom: 1rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .quiz-option:hover { border-color: var(--primary); background: #f0f4ff; }
+    .quiz-option.correct { border-color: var(--success); background: #ecfdf5; color: #065f46; }
+    .quiz-option.wrong { border-color: var(--danger); background: #fee2e2; color: #991b1b; }
+    .quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+    .quiz-feedback { margin-top: 0.7rem; font-weight: 600; font-size: 0.9rem; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { color: #065f46; }
+    .quiz-feedback.no { color: #991b1b; }
+    .quiz-counter {
+      text-align: right;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-purple { background: #ede9fe; color: #6d28d9; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+
+    /* Table */
+    .nice-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .nice-table th { background: var(--primary); color: white; padding: 0.7rem 1rem; text-align: left; }
+    .nice-table td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+    .nice-table tr:nth-child(even) td { background: var(--bg); }
+
+    /* Summary box */
+    .summary-box {
+      background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+      color: white;
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .summary-box h3 { margin-bottom: 0.8rem; font-size: 1.1rem; }
+    .summary-box ul { list-style: none; }
+    .summary-box ul li::before { content: '✓  '; }
+    .summary-box ul li { padding: 0.2rem 0; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .demo-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .demo-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-content">
+    <h1>🧠 Perzeptron Simulator</h1>
+    <p>Interaktiver Leitfaden für Informatik – 11. Jahrgangsstufe<br>
+       Künstliche Intelligenz verstehen und ausprobieren</p>
+    <div class="hero-tags">
+      <span class="hero-tag">🐍 Python</span>
+      <span class="hero-tag">📊 Lineare Klassifikation</span>
+      <span class="hero-tag">📈 Lineare Regression</span>
+      <span class="hero-tag">🤖 KI</span>
+      <span class="hero-tag">LehrplanPLUS 11.4</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ════════════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-title">Navigation</div>
+  <a href="#ueberblick">🏠 Überblick</a>
+
+  <div class="sidebar-title">1. Installation &amp; Start</div>
+  <a href="#python">⚙️ 1.1 Python &amp; Matplotlib</a>
+  <a href="#windows" class="sub">🪟 1.2.2 Windows</a>
+  <a href="#macos" class="sub">🍎 1.2.3 MacOS</a>
+
+  <div class="sidebar-title">2. Die Simulationssoftware</div>
+  <a href="#software-uebersicht">🖥️ 2.0 Überblick</a>
+  <a href="#klassifikation">🔵 2.1 Lineare Klassifikation</a>
+  <a href="#regression">📈 2.2 Lineare Regression</a>
+
+  <div class="sidebar-title">Aufgaben &amp; Quiz</div>
+  <a href="#aufgaben">✏️ Aufgaben mit Lösungen</a>
+  <a href="#quiz">🎯 Wissens-Check</a>
+
+  <div class="progress-section">
+    <p>📖 Lese-Fortschritt</p>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <p id="progressText" style="text-align:right; margin-top:0.3rem;">0 %</p>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════════ -->
+<main class="main">
+
+<!-- ── ÜBERBLICK ── -->
+<section class="section" id="ueberblick">
+  <div id="a-ueberblick" class="section-anchor"></div>
+  <div class="section-header">
+    <span class="icon">🏠</span>
+    <div>
+      <h2>Überblick – Was ist der Perzeptron Simulator?</h2>
+      <p>Didaktische KI-Software der Universität Passau für die 11. Klasse</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Was kann der Simulator?</h3>
+    <p>Der <strong>Perzeptron Simulator</strong> wurde von der Didaktik der Informatik der Universität Passau
+    speziell für den Unterricht entwickelt. Er visualisiert, wie ein einfaches künstliches Neuron – das
+    <em>Perzeptron</em> – lernt, Daten zu klassifizieren oder Zusammenhänge zu erkennen.</p>
+    <div style="margin-top:1rem; display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+      <div style="background:#f0f4ff; border-radius:10px; padding:1rem; border:1px solid #c7d2fe;">
+        <strong style="color:var(--primary);">🔵 Lineare Klassifikation</strong>
+        <p style="font-size:0.9rem; margin-top:0.4rem;">Das Perzeptron lernt, Punkte in zwei Klassen zu trennen.
+        Es findet eine <em>Trenngerade</em> zwischen zwei Gruppen.</p>
+      </div>
+      <div style="background:#fdf0ff; border-radius:10px; padding:1rem; border:1px solid #e9d5ff;">
+        <strong style="color:var(--secondary);">📈 Lineare Regression</strong>
+        <p style="font-size:0.9rem; margin-top:0.4rem;">Das Perzeptron lernt, eine <em>Ausgleichsgerade</em>
+        durch Datenpunkte zu legen – ideal für Vorhersagen.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini Perceptron Diagram -->
+  <div class="card">
+    <h3>🧬 Das Perzeptron – vereinfachtes Modell eines Neurons</h3>
+    <div class="perceptron-wrap">
+      <svg viewBox="0 0 520 200" width="100%" style="max-width:520px;">
+        <!-- Inputs -->
+        <circle cx="70" cy="70" r="28" fill="#dbeafe" stroke="#4361ee" stroke-width="2"/>
+        <text x="70" y="75" text-anchor="middle" font-size="13" font-family="serif" fill="#1d4ed8">x₁</text>
+        <circle cx="70" cy="140" r="28" fill="#dbeafe" stroke="#4361ee" stroke-width="2"/>
+        <text x="70" y="145" text-anchor="middle" font-size="13" font-family="serif" fill="#1d4ed8">x₂</text>
+        <!-- Bias -->
+        <rect x="42" y="175" width="56" height="22" rx="6" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/>
+        <text x="70" y="190" text-anchor="middle" font-size="12" font-family="serif" fill="#9a3412">θ (Bias)</text>
+
+        <!-- Arrows with weights -->
+        <line x1="98" y1="70" x2="210" y2="100" stroke="#4361ee" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="148" y="78" text-anchor="middle" font-size="12" font-family="serif" fill="#3a0ca3" font-weight="bold">w₁</text>
+        <line x1="98" y1="140" x2="210" y2="107" stroke="#4361ee" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="148" y="148" text-anchor="middle" font-size="12" font-family="serif" fill="#3a0ca3" font-weight="bold">w₂</text>
+        <line x1="70" y1="175" x2="210" y2="115" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr2)"/>
+
+        <!-- Neuron body -->
+        <circle cx="250" cy="105" r="40" fill="#7209b7" stroke="#3a0ca3" stroke-width="2"/>
+        <text x="250" y="99" text-anchor="middle" font-size="11" fill="white">Σ + f()</text>
+        <text x="250" y="114" text-anchor="middle" font-size="10" fill="#e9d5ff">Gewichtete</text>
+        <text x="250" y="126" text-anchor="middle" font-size="10" fill="#e9d5ff">Summe</text>
+
+        <!-- Output arrow -->
+        <line x1="290" y1="105" x2="400" y2="105" stroke="#06d6a0" stroke-width="2.5" marker-end="url(#arr3)"/>
+        <text x="345" y="98" text-anchor="middle" font-size="12" fill="#065f46" font-weight="bold">Ausgabe</text>
+
+        <!-- Output box -->
+        <rect x="400" y="82" width="90" height="46" rx="8" fill="#ecfdf5" stroke="#06d6a0" stroke-width="2"/>
+        <text x="445" y="104" text-anchor="middle" font-size="12" fill="#065f46">y = 0</text>
+        <text x="445" y="120" text-anchor="middle" font-size="12" fill="#065f46">oder y = 1</text>
+
+        <!-- Formula below neuron -->
+        <text x="250" y="165" text-anchor="middle" font-size="11" fill="#6c757d" font-style="italic">
+          Ausgabe = 1, wenn w₁·x₁ + w₂·x₂ ≥ θ
+        </text>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#4361ee"/>
+          </marker>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#f97316"/>
+          </marker>
+          <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#06d6a0"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+    <div class="info-box">
+      <strong>💡 Kernidee:</strong> Das Perzeptron empfängt zwei Eingaben (<code class="code-inline">x₁</code>,
+      <code class="code-inline">x₂</code>), multipliziert sie mit Gewichten (<code class="code-inline">w₁</code>,
+      <code class="code-inline">w₂</code>) und vergleicht die Summe mit einem Schwellenwert <code class="code-inline">θ</code>.
+      Ist die Summe ≥ θ, gibt es 1 aus, sonst 0.
+    </div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 1.1 ── -->
+<section class="section" id="python">
+  <div class="section-header">
+    <span class="icon">⚙️</span>
+    <div>
+      <h2>1.1 Python &amp; Matplotlib installieren</h2>
+      <p>Voraussetzungen für den Simulator</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Was wird gebraucht?</h3>
+    <table class="nice-table">
+      <tr><th>Software</th><th>Zweck</th><th>Link</th></tr>
+      <tr><td><strong>Python</strong></td><td>Laufzeitumgebung für den Simulator</td><td><code class="code-inline">python.org/downloads</code></td></tr>
+      <tr><td><strong>Matplotlib</strong></td><td>Grafiken und Visualisierung</td><td>via pip</td></tr>
+      <tr><td><strong>NumPy</strong></td><td>Mathematische Berechnungen</td><td>automatisch mit Matplotlib</td></tr>
+    </table>
+    <div class="hint-box">
+      <strong>⚠️ Wichtig:</strong> NumPy wird automatisch mitinstalliert, wenn du Matplotlib installierst –
+      du musst also nur <em>einen</em> Befehl eingeben!
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🐍 Schritt 1 – Python installieren</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          Lade den Python-Installer für dein System unter
+          <code class="code-inline">https://www.python.org/downloads/</code> herunter.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Wichtig:</strong> Setze den Haken bei <mark>„Add python.exe to PATH"</mark>
+          im ersten Fenster des Installers. Ohne diese Option findet Windows Python nicht!
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">Klicke auf <strong>„Install Now"</strong> und warte bis die Installation abgeschlossen ist.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📦 Schritt 2 – Matplotlib installieren</h3>
+    <p>Öffne die Eingabeaufforderung / das Terminal und führe folgenden Befehl aus:</p>
+    <div class="code-block"><span class="cmd">pip install matplotlib</span></div>
+    <div class="success-box">
+      ✅ Nach der Installation sind <strong>Python</strong>, <strong>Matplotlib</strong> und
+      <strong>NumPy</strong> einsatzbereit!
+    </div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 1.2.2 Windows ── -->
+<section class="section" id="windows">
+  <div class="section-header">
+    <span class="icon">🪟</span>
+    <div>
+      <h2>1.2.2 Simulator unter Windows starten</h2>
+      <p>Drei verschiedene Möglichkeiten – such dir eine aus!</p>
+    </div>
+  </div>
+
+  <div class="tab-wrap">
+    <div class="tab-btns">
+      <button class="tab-btn active" onclick="switchTab(this,'win1')">Option 1: Doppelklick</button>
+      <button class="tab-btn" onclick="switchTab(this,'win2')">Option 2: Konsole</button>
+      <button class="tab-btn" onclick="switchTab(this,'win3')">Option 3: IDLE</button>
+    </div>
+    <div id="win1" class="tab-pane active">
+      <h4 style="color:var(--primary); margin-bottom:0.8rem;">🖱️ Einfachste Methode: Doppelklick</h4>
+      <p>Doppelklicke auf die Datei <code class="code-inline">starte_Perzeptron.py</code>.
+      Der Simulator öffnet sich sofort!</p>
+      <div class="hint-box">
+        <strong>Tipp:</strong> Wenn sich beim Start auch eine schwarze Konsole öffnet und du das vermeiden möchtest,
+        benenne die Datei in <code class="code-inline">starte_Perzeptron.pyw</code> um.
+      </div>
+    </div>
+    <div id="win2" class="tab-pane">
+      <h4 style="color:var(--primary); margin-bottom:0.8rem;">💻 Via Konsole / Terminal</h4>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">Öffne den entpackten Simulator-Ordner im Explorer.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            Rechtsklick in den Ordner → <strong>„In Terminal öffnen"</strong>
+            (Bei älteren Windows: Klick in die Pfadleiste, tippe <code class="code-inline">cmd</code>, Enter)
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">Gib folgenden Befehl ein und drücke Enter:
+            <div class="code-block"><span class="cmd">python starte_Perzeptron.py</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="win3" class="tab-pane">
+      <h4 style="color:var(--primary); margin-bottom:0.8rem;">🛠️ Mit IDLE (Python-Entwicklungsumgebung)</h4>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Öffne <strong>IDLE</strong> aus den installierten Programmen.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Öffne die Datei über <strong>„File → Open"</strong> und wähle <code class="code-inline">starte_Perzeptron.py</code>.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">Drücke <strong>F5</strong> oder klicke auf <strong>„Run → Run Module"</strong>.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 1.2.3 MacOS ── -->
+<section class="section" id="macos">
+  <div class="section-header">
+    <span class="icon">🍎</span>
+    <div>
+      <h2>1.2.3 Simulator unter MacOS starten</h2>
+      <p>Zwei einfache Methoden für Mac-Nutzer</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Option 1 – Python Launcher (einfach)</h3>
+    <p>Klicke mit der <strong>rechten Maustaste</strong> auf <code class="code-inline">starte_Perzeptron.py</code>
+    und wähle <strong>„Öffnen mit → Python Launcher"</strong>.</p>
+  </div>
+  <div class="card">
+    <h3>Option 2 – Terminal</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content">Öffne ein Terminal im Simulator-Ordner (Finder → Pfadleiste → Ctrl+Klick → „In Terminal öffnen").</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content">Gib ein:
+        <div class="code-block"><span class="cmd">python3 starte_Perzeptron.py</span></div>
+      </div></div>
+    </div>
+    <div class="hint-box"><strong>⚠️ Hinweis Mac:</strong> Unter MacOS können vereinzelt Darstellungsfehler auftreten (Oberfläche abgeschnitten). Dies ist bekannt und wird in einer neuen Version behoben.</div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 2 ÜBERBLICK ── -->
+<section class="section" id="software-uebersicht">
+  <div class="section-header">
+    <span class="icon">🖥️</span>
+    <div>
+      <h2>2. Die Simulationssoftware – Überblick</h2>
+      <p>Startbildschirm, Modus wählen, Trainingsdaten laden</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Modus auswählen</h3>
+    <p>Oben links im Simulator befindet sich ein <strong>Drop-Down-Menü</strong> zur Modusauswahl.
+    Standardmäßig ist <em>Lineare Klassifikation</em> ausgewählt.</p>
+    <div class="hint-box"><strong>⚠️ Achtung:</strong> Ein Moduswechsel setzt den Simulator komplett zurück –
+    geladene Trainingsdaten und Lernfortschritt gehen verloren!</div>
+  </div>
+  <div class="card">
+    <h3>Trainingsdaten laden (CSV-Format)</h3>
+    <p>Klicke auf den Button <strong>„Öffnen"</strong> und wähle eine <code class="code-inline">.csv</code>-Datei
+    aus dem Ordner <code class="code-inline">Datensaetze</code>.</p>
+    <h4>Format der CSV-Datei (Lineare Klassifikation):</h4>
+    <div class="code-block"><span class="comment"># Erste Zeile: Spaltennamen (Merkmal A; Merkmal B; Klasse)</span>
+MerkmalA<span class="keyword">;</span>MerkmalB<span class="keyword">;</span>Klasse
+<span class="string">2.5;3.1;1</span>
+<span class="string">1.2;0.8;0</span>
+<span class="string">4.0;2.7;1</span></div>
+    <div class="info-box">
+      <strong>💡 Regeln:</strong> Trennzeichen ist <code class="code-inline">;</code> (Strichpunkt).
+      Dezimalzahlen mit <code class="code-inline">.</code> (Punkt, nicht Komma!). Letzte Spalte: 0 oder 1 (Klasse).
+    </div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 2.1 KLASSIFIKATION ── -->
+<section class="section" id="klassifikation">
+  <div class="section-header">
+    <span class="icon">🔵</span>
+    <div>
+      <h2>2.1 Modus: Lineare Klassifikation</h2>
+      <p>Datenpunkte mit einer Trenngeraden in zwei Klassen einteilen</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Grundidee: Was macht das Perzeptron hier?</h3>
+    <p>Stell dir vor, du hast Daten über Tiere – z.B. <em>Körpergröße</em> und <em>Zähneanzahl</em>.
+    Das Perzeptron soll lernen, gefährliche von ungefährlichen Tieren zu unterscheiden.
+    Es sucht dazu eine <strong>Trenngerade</strong>, die beide Klassen voneinander trennt.</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+      <div style="background:#ecfdf5; border-radius:10px; padding:1rem; text-align:center;">
+        <div style="font-size:2rem;">🟢</div>
+        <strong>Klasse 1 (Ausgabe = 1)</strong>
+        <p style="font-size:0.85rem; margin-top:0.3rem;">z.B. gefährlich</p>
+      </div>
+      <div style="background:#fee2e2; border-radius:10px; padding:1rem; text-align:center;">
+        <div style="font-size:2rem;">🔴</div>
+        <strong>Klasse 0 (Ausgabe = 0)</strong>
+        <p style="font-size:0.85rem; margin-top:0.3rem;">z.B. ungefährlich</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⚖️ Parameter: Gewichte und Schwellenwert</h3>
+    <table class="nice-table">
+      <tr><th>Parameter</th><th>Symbol</th><th>Bedeutung</th></tr>
+      <tr><td>Gewicht 1</td><td><code class="code-inline">w₁</code></td><td>Wie stark beeinflusst Eingabe x₁ die Ausgabe?</td></tr>
+      <tr><td>Gewicht 2</td><td><code class="code-inline">w₂</code></td><td>Wie stark beeinflusst Eingabe x₂ die Ausgabe?</td></tr>
+      <tr><td>Schwellenwert</td><td><code class="code-inline">θ (Theta)</code></td><td>Mindest-Aktivierung für Ausgabe = 1</td></tr>
+      <tr><td>Lernrate</td><td><code class="code-inline">α (Alpha)</code></td><td>Wie groß sind die Anpassungsschritte beim Lernen?</td></tr>
+    </table>
+    <p>Die <strong>Entscheidungsregel</strong> des Perzeptrons lautet:</p>
+    <div class="formula">
+      Ausgabe <span class="op">=</span> <span class="num">1</span>, wenn
+      <span class="var">w₁</span><span class="op">·</span><span class="var">x₁</span>
+      <span class="op">+</span>
+      <span class="var">w₂</span><span class="op">·</span><span class="var">x₂</span>
+      <span class="op">≥</span> <span class="var">θ</span>
+    </div>
+    <div class="info-box">
+      <strong>🔢 Initialwerte eingeben:</strong> Im Simulator unter <em>„Geben Sie hier die Parameter ein"</em>
+      trägst du ganzzahlige Startwerte für w₁, w₂ und θ ein. Dann auf <strong>„Initialisieren"</strong> klicken.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📐 Die Trenngerade</h3>
+    <p>Die Trenngerade trennt die Ebene in zwei <strong>Halbräume</strong>.
+    Ihre Gleichung ergibt sich direkt aus den Parametern:</p>
+    <div class="formula">
+      <span class="var">w₁</span><span class="op">·</span><span class="var">x₁</span>
+      <span class="op">+</span>
+      <span class="var">w₂</span><span class="op">·</span><span class="var">x₂</span>
+      <span class="op">=</span> <span class="var">θ</span>
+      &nbsp;&nbsp;&nbsp;
+      →&nbsp;&nbsp;&nbsp;
+      <span class="var">x₂</span>
+      <span class="op">=</span>
+      <span class="op">(</span><span class="var">θ</span> <span class="op">−</span>
+      <span class="var">w₁</span><span class="op">·</span><span class="var">x₁</span><span class="op">)</span>
+      <span class="op">/</span> <span class="var">w₂</span>
+    </div>
+    <p style="margin-top:0.5rem;">Im Koordinatensystem erscheint sie als <strong>blaue Linie</strong>. Alle Punkte auf einer Seite
+    werden als Klasse 1 klassifiziert, alle auf der anderen als Klasse 0.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎓 Der Trainingsalgorithmus</h3>
+    <p>Beim Training vergleicht das Perzeptron seine Ausgabe mit dem <em>richtigen Label</em>.
+    Wenn es falsch liegt, werden Gewichte und Schwellenwert angepasst:</p>
+    <div class="formula" style="font-size:1rem; line-height:2;">
+      <span class="var">w₁_neu</span> <span class="op">=</span> <span class="var">w₁</span>
+      <span class="op">+</span> <span class="var">α</span> <span class="op">·</span>
+      <span class="op">(</span><span class="var">Label</span> <span class="op">−</span> <span class="var">Ausgabe</span><span class="op">)</span>
+      <span class="op">·</span> <span class="var">x₁</span><br>
+      <span class="var">w₂_neu</span> <span class="op">=</span> <span class="var">w₂</span>
+      <span class="op">+</span> <span class="var">α</span> <span class="op">·</span>
+      <span class="op">(</span><span class="var">Label</span> <span class="op">−</span> <span class="var">Ausgabe</span><span class="op">)</span>
+      <span class="op">·</span> <span class="var">x₂</span><br>
+      <span class="var">θ_neu</span> <span class="op">=</span> <span class="var">θ</span>
+      <span class="op">−</span> <span class="var">α</span> <span class="op">·</span>
+      <span class="op">(</span><span class="var">Label</span> <span class="op">−</span> <span class="var">Ausgabe</span><span class="op">)</span>
+    </div>
+    <div class="hint-box">
+      <strong>⚠️ Wichtig:</strong> Wenn Label = Ausgabe (richtige Klassifikation), ändert sich <em>nichts</em>
+      (Fehler = 0). Nur bei falsch klassifizierten Punkten lernt das Perzeptron!
+    </div>
+    <h4>Trainings-Buttons:</h4>
+    <table class="nice-table">
+      <tr><th>Button</th><th>Aktion</th></tr>
+      <tr><td><strong>Trainieren</strong></td><td>Führt <em>einen einzelnen</em> Trainingsschritt durch</td></tr>
+      <tr><td><strong>Automatisch trainieren</strong></td><td>Trainiert kontinuierlich, bis Training stoppen gedrückt wird</td></tr>
+      <tr><td><strong>Zurücksetzen</strong></td><td>Setzt auf die Initialwerte zurück</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🎚️ Die Lernrate α</h3>
+    <p>Die Lernrate bestimmt, wie groß die Anpassungsschritte beim Training sind.</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.8rem;">
+      <div style="background:#fff3f3; padding:0.8rem; border-radius:8px; border-left:3px solid var(--danger);">
+        <strong>α zu groß</strong><br>
+        <span style="font-size:0.88rem;">Das Perzeptron „überschießt" – springt hin und her, findet eventuell keine stabile Lösung</span>
+      </div>
+      <div style="background:#f0fff4; padding:0.8rem; border-radius:8px; border-left:3px solid var(--success);">
+        <strong>α zu klein</strong><br>
+        <span style="font-size:0.88rem;">Das Perzeptron lernt sehr langsam – braucht viele Trainingsschritte</span>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:0.8rem;">
+      <strong>Aktivieren:</strong> Klicke im Simulator auf <em>„Lernrate einblenden"</em> oben rechts,
+      dann einen Wert (z.B. 0.1) in das Eingabefeld schreiben. Achtung: Dezimalpunkt statt Komma!
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔭 Ansichten im Simulator</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div style="background:#f0f4ff; border-radius:10px; padding:1rem;">
+        <strong style="color:var(--primary);">📊 Ansicht: Trenngerade</strong>
+        <p style="font-size:0.88rem; margin-top:0.4rem;">Standardansicht – zeigt die geometrische Interpretation: Datenpunkte und Trenngerade im 2D-Koordinatensystem. Mit Option <em>„Halbräume anzeigen"</em> werden die Bereiche grün (Klasse 1) und rot (Klasse 0) eingefärbt.</p>
+      </div>
+      <div style="background:#fdf0ff; border-radius:10px; padding:1rem;">
+        <strong style="color:var(--secondary);">🧊 Ansicht: Gewichtsaktualisierung</strong>
+        <p style="font-size:0.88rem; margin-top:0.4rem;">3D-Darstellung: Die Paramterkombination (w₁|w₂|θ) als Punkt im Raum. Zeigt, dass das Lernen ein <em>Gradientenabstieg</em> ist – senkrecht auf die Trennebene zu.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERAKTIVER DEMO: Perzeptron-Rechner -->
+  <div class="demo-box">
+    <h3>🎮 Interaktiver Perzeptron-Rechner</h3>
+    <p style="font-size:0.9rem; color:var(--text-light);">Gib Gewichte, Schwellenwert und einen Datenpunkt ein –
+    der Rechner zeigt dir, wie das Perzeptron klassifiziert!</p>
+    <div class="demo-grid">
+      <div class="demo-input-group">
+        <label>w₁ (Gewicht 1)</label>
+        <input type="number" id="d-w1" value="2" step="0.1">
+      </div>
+      <div class="demo-input-group">
+        <label>w₂ (Gewicht 2)</label>
+        <input type="number" id="d-w2" value="1" step="0.1">
+      </div>
+      <div class="demo-input-group">
+        <label>θ (Schwellenwert)</label>
+        <input type="number" id="d-theta" value="4" step="0.1">
+      </div>
+      <div class="demo-input-group">
+        <label>x₁ (Eingabe 1)</label>
+        <input type="number" id="d-x1" value="1" step="0.1">
+      </div>
+      <div class="demo-input-group">
+        <label>x₂ (Eingabe 2)</label>
+        <input type="number" id="d-x2" value="3" step="0.1">
+      </div>
+    </div>
+    <button class="demo-btn" onclick="calcPerceptron()">▶️ Berechnen</button>
+    <div id="demo-result" class="demo-result"></div>
+
+    <div style="margin-top:1.5rem;">
+      <strong style="font-size:0.9rem; color:var(--text-light);">🖼️ Trenngerade visualisieren:</strong>
+      <div class="canvas-wrap" style="margin-top:0.5rem;">
+        <canvas id="trenngerade-canvas" width="420" height="320"></canvas>
+        <div class="canvas-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#4361ee;"></div>Trenngerade</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(6,214,160,0.4);"></div>Klasse 1 (grün)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(239,71,111,0.25);"></div>Klasse 0 (rot)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div>Datenpunkt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── KAPITEL 2.2 REGRESSION ── -->
+<section class="section" id="regression">
+  <div class="section-header">
+    <span class="icon">📈</span>
+    <div>
+      <h2>2.2 Modus: Lineare Regression</h2>
+      <p>Eine Ausgleichsgerade durch Datenpunkte legen</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Grundidee: Was macht das Perzeptron hier?</h3>
+    <p>Bei der linearen Regression soll das Perzeptron den <strong>Zusammenhang</strong> zwischen
+    einer Eingabe x und einer Ausgabe y als Gerade darstellen. Beispiel: Wie viel Punkte (y) macht
+    ein Schüler im Test, wenn er x Stunden gelernt hat?</p>
+    <div class="formula">
+      <span class="var">y</span>
+      <span class="op">=</span>
+      <span class="var">w₁</span><span class="op">·</span><span class="var">x</span>
+      <span class="op">+</span>
+      <span class="var">w₀</span>
+    </div>
+    <table class="nice-table" style="margin-top:0.8rem;">
+      <tr><th>Parameter</th><th>Bedeutung</th><th>Geometrisch</th></tr>
+      <tr><td><code class="code-inline">w₁</code></td><td>Steigung der Geraden</td><td>Wie steil ist die Linie?</td></tr>
+      <tr><td><code class="code-inline">w₀</code></td><td>y-Achsenabschnitt</td><td>Wo schneidet die Linie die y-Achse?</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔄 Unterschied zur linearen Klassifikation</h3>
+    <table class="nice-table">
+      <tr><th></th><th>Lineare Klassifikation</th><th>Lineare Regression</th></tr>
+      <tr><td><strong>Eingaben</strong></td><td>x₁ und x₂ (2 Eingaben)</td><td>nur x (1 Eingabe)</td></tr>
+      <tr><td><strong>Ausgabe</strong></td><td>0 oder 1 (Klasse)</td><td>beliebige Zahl (Vorhersage)</td></tr>
+      <tr><td><strong>Trainingsschritt</strong></td><td>1 Datenpunkt pro Schritt</td><td>Alle Datenpunkte pro Schritt</td></tr>
+      <tr><td><strong>Parameter</strong></td><td>w₁, w₂, θ</td><td>w₁, w₀</td></tr>
+      <tr><td><strong>Ziel</strong></td><td>Trenngerade finden</td><td>Ausgleichsgerade finden</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔢 Epochen – Was ist das?</h3>
+    <p>Im Modus Lineare Regression werden beim Klick auf <strong>„Trainieren"</strong>
+    nicht nur ein Schritt, sondern gleich <em>mehrere Schritte (Epochen)</em> durchgeführt.</p>
+    <div class="info-box">
+      <strong>Beispiel:</strong> Bei 100 Epochen werden durch <em>einen</em> Klick auf
+      <strong>„Trainieren"</strong> genau 100 Trainingsschritte (jeweils mit allen Datenpunkten) ausgeführt.
+      Je mehr Epochen, desto genauer wird die Gerade – aber irgendwann gibt es kaum noch Verbesserung.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏔️ Ansicht Gradientenabstieg</h3>
+    <p>Diese spezielle Ansicht zeigt, <em>wie</em> der Lernalgorithmus funktioniert:
+    Er „rollt" die Fehlerfunktion hinunter wie eine Kugel einen Berg herunter – immer in Richtung des
+    steilsten Abstiegs. Das Ziel ist der <strong>tiefste Punkt</strong> (minimaler Fehler).</p>
+    <div class="hint-box">
+      <strong>Hinweis:</strong> Die 3D-Ansicht ist auf den Bereich [−25; 25] aller Achsen begrenzt und
+      passt sich nicht automatisch an größere Parameterwerte an.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     AUFGABEN
+════════════════════════════════════════════════════ -->
+<section class="section" id="aufgaben">
+  <div class="section-header">
+    <span class="icon">✏️</span>
+    <div>
+      <h2>Aufgaben mit Lösungen</h2>
+      <p>Teste dein Wissen – zeige die Lösung erst nach eigenem Nachdenken!</p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 1 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge">⭐ Leicht</span>
+      <h4>Aufgabe 1 – Python-Installation</h4>
+    </div>
+    <p>Du hast Python erfolgreich installiert. Welchen Befehl gibst du in die Eingabeaufforderung ein,
+    um Matplotlib zu installieren? Warum musst du NumPy <em>nicht</em> extra installieren?</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>Befehl:</strong></p>
+      <div class="code-block"><span class="cmd">pip install matplotlib</span></div>
+      <p><strong>Warum kein NumPy extra?</strong><br>
+      NumPy ist eine <em>Abhängigkeit</em> von Matplotlib – es wird also automatisch mitinstalliert,
+      wenn man Matplotlib über pip installiert.</p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 2 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge">⭐ Leicht</span>
+      <h4>Aufgabe 2 – Simulator starten</h4>
+    </div>
+    <p>Nenne <strong>zwei</strong> verschiedene Möglichkeiten, den Perzeptron Simulator unter Windows zu starten.</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>Möglichkeit 1:</strong> Doppelklick auf <code class="code-inline">starte_Perzeptron.py</code></p>
+      <p><strong>Möglichkeit 2:</strong> Im Terminal im Simulator-Ordner:
+      <div class="code-block"><span class="cmd">python starte_Perzeptron.py</span></div></p>
+      <p><strong>Weitere Möglichkeit:</strong> IDLE öffnen → Datei laden → F5 drücken</p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 3 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge medium">⭐⭐ Mittel</span>
+      <h4>Aufgabe 3 – Klassifikation per Hand berechnen</h4>
+    </div>
+    <p>Ein Perzeptron hat die Parameter: <strong>w₁ = 2, w₂ = 1, θ = 4</strong>.</p>
+    <p>a) Berechne die gewichtete Summe für den Punkt <strong>(x₁ = 1, x₂ = 3)</strong>.</p>
+    <p>b) Welche Ausgabe liefert das Perzeptron? (0 oder 1?)</p>
+    <p>c) Welche Ausgabe liefert das Perzeptron für den Punkt <strong>(x₁ = 0, x₂ = 2)</strong>?</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>a)</strong> Gewichtete Summe:<br>
+      w₁·x₁ + w₂·x₂ = 2·1 + 1·3 = 2 + 3 = <strong>5</strong></p>
+      <p><strong>b)</strong> Da 5 ≥ 4 (= θ) → Ausgabe = <strong>1</strong> (Klasse 1) ✅</p>
+      <p><strong>c)</strong> w₁·x₁ + w₂·x₂ = 2·0 + 1·2 = 0 + 2 = <strong>2</strong><br>
+      Da 2 &lt; 4 (= θ) → Ausgabe = <strong>0</strong> (Klasse 0) ✅</p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 4 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge medium">⭐⭐ Mittel</span>
+      <h4>Aufgabe 4 – Trenngerade bestimmen</h4>
+    </div>
+    <p>Das Perzeptron hat die Gewichte <strong>w₁ = 1, w₂ = 2</strong> und den Schwellenwert <strong>θ = 6</strong>.</p>
+    <p>a) Stelle die Gleichung der Trenngerade in der Form <em>x₂ = m·x₁ + t</em> auf.</p>
+    <p>b) Wo schneidet die Trenngerade die x₁-Achse und die x₂-Achse?</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>a)</strong> Ausgangspunkt: w₁·x₁ + w₂·x₂ = θ<br>
+      1·x₁ + 2·x₂ = 6<br>
+      2·x₂ = 6 − x₁<br>
+      <strong>x₂ = 3 − 0,5·x₁</strong> &nbsp;(Steigung m = −0,5; y-Achsenabschnitt t = 3)</p>
+      <p><strong>b)</strong><br>
+      x₂-Achse (x₁ = 0): x₂ = 3 → Schnittpunkt: <strong>(0 | 3)</strong><br>
+      x₁-Achse (x₂ = 0): 0 = 3 − 0,5·x₁ → x₁ = 6 → Schnittpunkt: <strong>(6 | 0)</strong></p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 5 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge hard">⭐⭐⭐ Schwer</span>
+      <h4>Aufgabe 5 – Trainingsschritt manuell berechnen</h4>
+    </div>
+    <p>Das Perzeptron hat die Initialparameter <strong>w₁ = 1, w₂ = 1, θ = 2, α = 1</strong>.</p>
+    <p>Es wird mit dem Datenpunkt <strong>(x₁ = 1, x₂ = 1, Label = 1)</strong> trainiert.</p>
+    <p>a) Welche Ausgabe berechnet das Perzeptron aktuell?</p>
+    <p>b) Berechne die neuen Parameter w₁, w₂ und θ nach dem Trainingsschritt.</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>a) Ausgabe berechnen:</strong><br>
+      w₁·x₁ + w₂·x₂ = 1·1 + 1·1 = 2<br>
+      Vergleich: 2 ≥ 2 (= θ) → Ausgabe = <strong>1</strong></p>
+      <p style="margin-top:0.6rem;"><strong>b) Fehler = Label − Ausgabe = 1 − 1 = 0</strong><br>
+      Da der Fehler = 0 ist, werden die Parameter <strong>nicht</strong> geändert!<br>
+      → w₁_neu = 1, w₂_neu = 1, θ_neu = 2</p>
+      <div class="info-box">
+        <strong>🔎 Erkenntnis:</strong> Das Perzeptron hat den Datenpunkt bereits korrekt klassifiziert,
+        also findet kein Lernschritt statt – das ist das korrekte Verhalten!
+      </div>
+      <p style="margin-top:0.6rem;"><strong>Bonus – Anderer Fall:</strong> Angenommen Ausgabe wäre 0 (falsch):<br>
+      Fehler = 1 − 0 = 1<br>
+      w₁_neu = 1 + 1·1·1 = <strong>2</strong><br>
+      w₂_neu = 1 + 1·1·1 = <strong>2</strong><br>
+      θ_neu = 2 − 1·1 = <strong>1</strong></p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 6 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge">⭐ Leicht</span>
+      <h4>Aufgabe 6 – Lineare Regression: Vorhersage</h4>
+    </div>
+    <p>Ein trainiertes Perzeptron (Regression) hat die Parameter <strong>w₁ = 3, w₀ = −2</strong>.</p>
+    <p>a) Stelle die Gleichung der Regressionsgeraden auf.</p>
+    <p>b) Welchen Wert sagt das Modell für <strong>x = 4</strong> vorher?</p>
+    <p>c) Bei welchem x-Wert sagt das Modell den Wert y = 7 vorher?</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Lösung:</h5>
+      <p><strong>a)</strong> y = w₁·x + w₀ = <strong>3·x − 2</strong></p>
+      <p><strong>b)</strong> y = 3·4 − 2 = 12 − 2 = <strong>10</strong></p>
+      <p><strong>c)</strong> 7 = 3·x − 2 → 3·x = 9 → <strong>x = 3</strong></p>
+    </div>
+  </div>
+
+  <!-- Aufgabe 7 -->
+  <div class="task-card">
+    <div class="task-header">
+      <span class="task-badge medium">⭐⭐ Mittel</span>
+      <h4>Aufgabe 7 – CSV-Datei erstellen</h4>
+    </div>
+    <p>Du möchtest einen eigenen Datensatz für die lineare Klassifikation erstellen.
+    Die Merkmale heißen „Größe" (in cm) und „Gewicht" (in kg). Erstelle eine CSV-Datei mit
+    5 Datenpunkten (mind. 2 pro Klasse). Beachte das korrekte Format!</p>
+    <button class="btn-solution" onclick="toggleSolution(this)">💡 Lösung anzeigen</button>
+    <div class="solution-box">
+      <h5>✅ Mögliche Lösung:</h5>
+      <div class="code-block"><span class="string">Größe;Gewicht;Klasse
+170;65;1
+185;90;1
+160;55;0
+155;50;0
+175;70;1</span></div>
+      <div class="hint-box">
+        <strong>Regeln checken:</strong> ✅ Erste Zeile = Spaltennamen |
+        ✅ Trennzeichen ; | ✅ Dezimalpunkt statt Komma |
+        ✅ Letzte Spalte: 0 oder 1
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     QUIZ
+════════════════════════════════════════════════════ -->
+<section class="section" id="quiz">
+  <div class="section-header">
+    <span class="icon">🎯</span>
+    <div>
+      <h2>Wissens-Check – Multiple Choice</h2>
+      <p>Teste dein Wissen mit 5 Fragen!</p>
+    </div>
+  </div>
+
+  <div class="quiz-counter" id="quiz-score">Richtig beantwortet: <strong>0 / 5</strong></div>
+
+  <!-- Q1 -->
+  <div class="quiz-card">
+    <h4>Frage 1: Welches Paket wird benötigt, das beim Installieren von Matplotlib <em>automatisch</em> mitinstalliert wird?</h4>
+    <div class="quiz-options" id="q1">
+      <div class="quiz-option" onclick="checkAnswer(this,'q1',false)">🅐 TensorFlow</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q1',true)">🅑 NumPy ✓</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q1',false)">🅒 Pandas</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q1',false)">🅓 Seaborn</div>
+    </div>
+    <div class="quiz-feedback" id="q1-fb"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-card">
+    <h4>Frage 2: Wie viele Eingaben hat das Perzeptron im Modus „Lineare Klassifikation"?</h4>
+    <div class="quiz-options" id="q2">
+      <div class="quiz-option" onclick="checkAnswer(this,'q2',false)">🅐 1</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q2',true)">🅑 2 ✓</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q2',false)">🅒 3</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q2',false)">🅓 Beliebig viele</div>
+    </div>
+    <div class="quiz-feedback" id="q2-fb"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-card">
+    <h4>Frage 3: Das Perzeptron hat w₁ = 3, w₂ = 2, θ = 5. Wie klassifiziert es den Punkt (x₁ = 1, x₂ = 1)?</h4>
+    <div class="quiz-options" id="q3">
+      <div class="quiz-option" onclick="checkAnswer(this,'q3',true)">🅐 Ausgabe = 1 ✓ &nbsp; (3·1 + 2·1 = 5 ≥ 5)</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q3',false)">🅑 Ausgabe = 0 &nbsp; (Summe zu klein)</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q3',false)">🅒 Ausgabe = 5 &nbsp; (die Summe selbst)</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q3',false)">🅓 Das kann man nicht sagen</div>
+    </div>
+    <div class="quiz-feedback" id="q3-fb"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-card">
+    <h4>Frage 4: Was passiert im Simulator beim Klick auf „Zurücksetzen"?</h4>
+    <div class="quiz-options" id="q4">
+      <div class="quiz-option" onclick="checkAnswer(this,'q4',false)">🅐 Die Trainingsdaten werden gelöscht</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q4',true)">🅑 Der Lernprozess kehrt zu den Initialwerten zurück ✓</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q4',false)">🅒 Die Software wird neu gestartet</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q4',false)">🅓 Der Modus wechselt automatisch</div>
+    </div>
+    <div class="quiz-feedback" id="q4-fb"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-card">
+    <h4>Frage 5: Im Modus „Lineare Regression" werden in einem Trainingsschritt verwendet:</h4>
+    <div class="quiz-options" id="q5">
+      <div class="quiz-option" onclick="checkAnswer(this,'q5',false)">🅐 Nur ein einziger Datenpunkt</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q5',true)">🅑 Alle Trainingsdaten ✓</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q5',false)">🅒 Zufällig ausgewählte Datenpunkte</div>
+      <div class="quiz-option" onclick="checkAnswer(this,'q5',false)">🅓 Die ersten 10 Datenpunkte</div>
+    </div>
+    <div class="quiz-feedback" id="q5-fb"></div>
+  </div>
+
+  <div id="quiz-final" style="display:none;" class="summary-box" style="margin-top:1.5rem;">
+    <h3 id="quiz-final-title"></h3>
+    <p id="quiz-final-text"></p>
+  </div>
+</section>
+
+<!-- ZUSAMMENFASSUNG -->
+<section class="section">
+  <div class="summary-box">
+    <h3>🏆 Das Wichtigste auf einen Blick</h3>
+    <ul>
+      <li>Python + Matplotlib installieren → Simulator starten</li>
+      <li>Modus wählen: Lineare Klassifikation (2 Eingaben) oder Regression (1 Eingabe)</li>
+      <li>Parameter w₁, w₂, θ initialisieren → Trenngerade erscheint</li>
+      <li>Ausgabe = 1, wenn w₁·x₁ + w₂·x₂ ≥ θ</li>
+      <li>Trainieren: Fehler → Gewichte anpassen → Trenngerade bewegt sich</li>
+      <li>Lernrate α steuert die Schrittgröße beim Lernen</li>
+      <li>Regression: Gerade y = w₁·x + w₀ durch Epochen optimieren</li>
+    </ul>
+  </div>
+  <p style="text-align:center; color:var(--text-light); font-size:0.85rem; margin-top:1rem;">
+    Simulator: <a href="https://github.com/D3rFuch5/Simulator_Perzeptron" style="color:var(--primary);">github.com/D3rFuch5/Simulator_Perzeptron</a>
+    &nbsp;|&nbsp; Entwickelt von Dr. Wolfgang Pfeffer &amp; Tobias Fuchs, Universität Passau &nbsp;|&nbsp;
+    Apache License 2.0
+  </p>
+</section>
+
+</main>
+</div><!-- end .layout -->
+
+<!-- ════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+// ── Tab switcher ──
+function switchTab(btn, paneId) {
+  const wrap = btn.closest('.tab-wrap');
+  wrap.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  wrap.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(paneId).classList.add('active');
+}
+
+// ── Solution toggle ──
+function toggleSolution(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '🙈 Lösung ausblenden' : '💡 Lösung anzeigen';
+}
+
+// ── Quiz ──
+let quizScore = 0;
+let answered = {};
+
+function checkAnswer(el, qId, isCorrect) {
+  if (answered[qId]) return;
+  answered[qId] = true;
+  const fb = document.getElementById(qId + '-fb');
+  // Disable all options
+  document.querySelectorAll('#' + qId + ' .quiz-option').forEach(o => o.classList.add('disabled'));
+  if (isCorrect) {
+    el.classList.add('correct');
+    fb.textContent = '✅ Richtig! Sehr gut!';
+    fb.className = 'quiz-feedback show ok';
+    quizScore++;
+  } else {
+    el.classList.add('wrong');
+    fb.textContent = '❌ Leider falsch. Schau dir die markierte richtige Antwort an!';
+    fb.className = 'quiz-feedback show no';
+    // Highlight correct
+    document.querySelectorAll('#' + qId + ' .quiz-option').forEach(o => {
+      if (o.getAttribute('onclick').includes('true')) o.classList.add('correct');
+    });
+  }
+  document.getElementById('quiz-score').innerHTML =
+    'Richtig beantwortet: <strong>' + quizScore + ' / 5</strong>';
+
+  if (Object.keys(answered).length === 5) {
+    const fin = document.getElementById('quiz-final');
+    fin.style.display = 'block';
+    const t = document.getElementById('quiz-final-title');
+    const p = document.getElementById('quiz-final-text');
+    if (quizScore === 5) {
+      t.textContent = '🥇 Perfekt! 5 von 5 richtig!';
+      p.textContent = 'Du hast alle Fragen korrekt beantwortet – hervorragende Leistung!';
+    } else if (quizScore >= 3) {
+      t.textContent = '👍 Gut gemacht! ' + quizScore + ' von 5 richtig.';
+      p.textContent = 'Schau dir nochmal die Fragen an, bei denen du nicht sicher warst.';
+    } else {
+      t.textContent = '📚 ' + quizScore + ' von 5 richtig – weiter üben!';
+      p.textContent = 'Lies die Kapitel nochmal durch und probiere den Simulator aus!';
+    }
+    fin.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// ── Perceptron Calculator ──
+function calcPerceptron() {
+  const w1 = parseFloat(document.getElementById('d-w1').value) || 0;
+  const w2 = parseFloat(document.getElementById('d-w2').value) || 0;
+  const theta = parseFloat(document.getElementById('d-theta').value) || 0;
+  const x1 = parseFloat(document.getElementById('d-x1').value) || 0;
+  const x2 = parseFloat(document.getElementById('d-x2').value) || 0;
+
+  const sum = w1 * x1 + w2 * x2;
+  const output = sum >= theta ? 1 : 0;
+  const result = document.getElementById('demo-result');
+
+  if (output === 1) {
+    result.className = 'demo-result class1';
+    result.innerHTML =
+      `🟢 <strong>Ausgabe = 1 (Klasse 1)</strong><br>
+       <span style="font-size:0.88rem;">Rechnung: ${w1}·${x1} + ${w2}·${x2} = <strong>${sum.toFixed(2)}</strong> ≥ ${theta} = θ ✓</span>`;
+  } else {
+    result.className = 'demo-result class0';
+    result.innerHTML =
+      `🔴 <strong>Ausgabe = 0 (Klasse 0)</strong><br>
+       <span style="font-size:0.88rem;">Rechnung: ${w1}·${x1} + ${w2}·${x2} = <strong>${sum.toFixed(2)}</strong> &lt; ${theta} = θ</span>`;
+  }
+  result.style.display = 'block';
+  drawTrenngerade(w1, w2, theta, x1, x2, output);
+}
+
+// ── Canvas: draw Trenngerade ──
+function drawTrenngerade(w1, w2, theta, px, py, output) {
+  const canvas = document.getElementById('trenngerade-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const PAD = 40;
+  const RANGE = 10; // axis range -5 to +5 effectively
+
+  ctx.clearRect(0, 0, W, H);
+
+  // coordinate system helpers
+  function toCanvas(x, y) {
+    const cx = PAD + (x + RANGE/2) / RANGE * (W - 2*PAD);
+    const cy = H - PAD - (y + RANGE/2) / RANGE * (H - 2*PAD);
+    return [cx, cy];
+  }
+
+  // Background halfplanes
+  if (w2 !== 0) {
+    // For each pixel column, compute which side
+    const imgData = ctx.createImageData(W, H);
+    for (let px_ = 0; px_ < W; px_++) {
+      for (let py_ = 0; py_ < H; py_++) {
+        const wx = (px_ - PAD) / (W - 2*PAD) * RANGE - RANGE/2;
+        const wy = ((H - PAD - py_) / (H - 2*PAD)) * RANGE - RANGE/2;
+        const val = w1 * wx + w2 * wy;
+        const idx = (py_ * W + px_) * 4;
+        if (val >= theta) {
+          imgData.data[idx] = 6; imgData.data[idx+1] = 214; imgData.data[idx+2] = 160;
+          imgData.data[idx+3] = 55;
+        } else {
+          imgData.data[idx] = 239; imgData.data[idx+1] = 71; imgData.data[idx+2] = 111;
+          imgData.data[idx+3] = 45;
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  // Grid
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.lineWidth = 0.5;
+  for (let i = -4; i <= 4; i++) {
+    if (i === 0) continue;
+    const [x0,y0] = toCanvas(i, -RANGE/2);
+    const [x1_,y1_] = toCanvas(i, RANGE/2);
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1_,y1_); ctx.stroke();
+    const [xa,ya] = toCanvas(-RANGE/2, i);
+    const [xb,yb] = toCanvas(RANGE/2, i);
+    ctx.beginPath(); ctx.moveTo(xa,ya); ctx.lineTo(xb,yb); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  const [ax0,ay0] = toCanvas(-RANGE/2, 0);
+  const [ax1,ay1] = toCanvas(RANGE/2, 0);
+  ctx.beginPath(); ctx.moveTo(ax0,ay0); ctx.lineTo(ax1,ay1); ctx.stroke();
+  const [bx0,by0] = toCanvas(0, -RANGE/2);
+  const [bx1,by1] = toCanvas(0, RANGE/2);
+  ctx.beginPath(); ctx.moveTo(bx0,by0); ctx.lineTo(bx1,by1); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+  ctx.fillText('x₁', ax1 - 12, ay1 + 3);
+  ctx.fillText('x₂', bx1 + 4, by1 + 10);
+
+  // Tick labels
+  ctx.textAlign = 'center';
+  for (let i = -4; i <= 4; i += 2) {
+    if (i === 0) continue;
+    const [cx, cy] = toCanvas(i, 0);
+    ctx.fillText(i, cx, cy + 14);
+    const [dx, dy] = toCanvas(0, i);
+    ctx.textAlign = 'right';
+    ctx.fillText(i, dx - 4, dy + 4);
+    ctx.textAlign = 'center';
+  }
+
+  // Trenngerade
+  if (w2 !== 0) {
+    const x_left = -RANGE/2;
+    const x_right = RANGE/2;
+    const y_left = (theta - w1 * x_left) / w2;
+    const y_right = (theta - w1 * x_right) / w2;
+    const [lx, ly] = toCanvas(x_left, y_left);
+    const [rx, ry] = toCanvas(x_right, y_right);
+    ctx.strokeStyle = '#4361ee';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+
+    // Label
+    const midX = (lx + rx) / 2, midY = (ly + ry) / 2;
+    ctx.fillStyle = '#4361ee';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${w1}x₁ + ${w2}x₂ = ${theta}`, midX, midY - 8);
+  } else {
+    // vertical line
+    if (w1 !== 0) {
+      const xv = theta / w1;
+      const [tx0, ty0] = toCanvas(xv, -RANGE/2);
+      const [tx1, ty1] = toCanvas(xv, RANGE/2);
+      ctx.strokeStyle = '#4361ee'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(tx0,ty0); ctx.lineTo(tx1,ty1); ctx.stroke();
+    }
+  }
+
+  // Data point
+  const [dpx, dpy] = toCanvas(px, py);
+  ctx.beginPath();
+  ctx.arc(dpx, dpy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = output === 1 ? '#06d6a0' : '#ef476f';
+  ctx.fill();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1a1a2e';
+  ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`(${px}, ${py})`, dpx, dpy - 13);
+}
+
+// ── Progress bar (scroll-based) ──
+function updateProgress() {
+  const main = document.querySelector('.main');
+  const scrollable = main.scrollHeight - window.innerHeight;
+  const pct = Math.min(100, Math.round((window.scrollY / scrollable) * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = pct + ' %';
+
+  // Sidebar active link highlight
+  const sections = document.querySelectorAll('.section');
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+}
+window.addEventListener('scroll', updateProgress);
+window.addEventListener('load', () => {
+  updateProgress();
+  drawTrenngerade(2, 1, 4, 1, 3, 1);
+});
+</script>
+</body>
+</html>
